@@ -7,12 +7,21 @@ const __dirname = path.dirname(__filename);
 
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
+const rawOrigins = [
+  ...(process.env.CLIENT_ORIGIN ? process.env.CLIENT_ORIGIN.split(',') : []),
+  process.env.RENDER_EXTERNAL_URL,
+  'http://localhost:5173',
+]
+  .map((o) => o?.trim())
+  .filter(Boolean);
+
 export const env = {
   port: Number(process.env.PORT) || 5000,
   mongodbUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/nova_portal',
   jwtSecret: process.env.JWT_SECRET || 'nova_fallback_dev_secret_change_me',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  clientOrigin: rawOrigins[0],
+  clientOrigins: [...new Set(rawOrigins)],
   maxFileSizeBytes: (Number(process.env.MAX_FILE_SIZE_MB) || 250) * 1024 * 1024,
   cookieSecure: process.env.COOKIE_SECURE === 'true',
   uploadDir: path.resolve(__dirname, '../../uploads'),
