@@ -1,6 +1,9 @@
 import axios from 'axios';
 
-export const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+export const API_ORIGIN = (import.meta.env.VITE_API_URL || '')
+  .trim()
+  .replace(/\/+$/, '')
+  .replace(/\/api$/i, '');
 const TOKEN_STORAGE_KEY = 'nova_session_token';
 
 export function getStoredToken() {
@@ -43,6 +46,14 @@ api.interceptors.request.use((config) => {
 });
 
 export function getErrorMessage(err, fallback = 'Something went wrong.') {
+  if (
+    err?.response?.status === 405 &&
+    !API_ORIGIN &&
+    typeof window !== 'undefined' &&
+    window.location.hostname.endsWith('vercel.app')
+  ) {
+    return 'Backend URL not configured in Vercel build. Set VITE_API_URL=https://<your-render-service>.onrender.com in Vercel Environment Variables (Production) and redeploy with Build Cache cleared.';
+  }
   return err?.response?.data?.message || err?.message || fallback;
 }
 
