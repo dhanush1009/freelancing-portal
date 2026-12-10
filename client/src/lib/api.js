@@ -1,11 +1,45 @@
 import axios from 'axios';
 
+export const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const TOKEN_STORAGE_KEY = 'nova_session_token';
+
+export function getStoredToken() {
+  try {
+    return API_ORIGIN ? sessionStorage.getItem(TOKEN_STORAGE_KEY) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredToken(token) {
+  try {
+    if (!API_ORIGIN) return;
+    if (token) sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+    else sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function resolveFileUrl(fileUrl = '', preview = false) {
+  const base = API_ORIGIN ? `${API_ORIGIN}${fileUrl}` : fileUrl;
+  return preview ? `${base}?preview=1` : base;
+}
+
 export const api = axios.create({
-  baseURL: '/api',
+  baseURL: API_ORIGIN ? `${API_ORIGIN}/api` : '/api',
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
+});
+
+api.interceptors.request.use((config) => {
+  const token = getStoredToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
 });
 
 export function getErrorMessage(err, fallback = 'Something went wrong.') {

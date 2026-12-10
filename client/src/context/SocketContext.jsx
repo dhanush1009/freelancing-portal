@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
-import { api } from '../lib/api';
+import { API_ORIGIN, api, getStoredToken } from '../lib/api';
 import { useAuth } from './AuthContext';
 
 const SocketContext = createContext(null);
@@ -60,8 +60,10 @@ export function SocketProvider({ children }) {
 
     fetchNotifications();
 
-    const s = io('/', {
+    const token = getStoredToken();
+    const s = io(API_ORIGIN || '/', {
       withCredentials: true,
+      auth: token ? { token } : undefined,
       transports: ['websocket', 'polling'],
     });
 

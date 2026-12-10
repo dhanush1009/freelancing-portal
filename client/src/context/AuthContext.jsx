@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { api } from '../lib/api';
+import { api, setStoredToken } from '../lib/api';
 
 const AuthContext = createContext(null);
 
@@ -26,6 +26,9 @@ export function AuthProvider({ children }) {
 
   const login = async ({ email, password, role }) => {
     const { data } = await api.post('/auth/login', { email, password, role });
+    if (data.token) {
+      setStoredToken(data.token);
+    }
     return data;
   };
 
@@ -37,6 +40,7 @@ export function AuthProvider({ children }) {
     try {
       await api.post('/auth/logout');
     } finally {
+      setStoredToken(null);
       setUser(null);
     }
   };

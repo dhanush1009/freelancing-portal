@@ -28,6 +28,7 @@ import {
   formatDateTime,
   formatRelativeDeadline,
   getErrorMessage,
+  resolveFileUrl,
 } from '../lib/api';
 import { PriorityBadge, StatusBadge } from './StatusBadge';
 
@@ -754,7 +755,7 @@ export function TaskDetailModal({ taskId, onClose, onTaskMutated, onAcceptTask }
                                   </button>
                                 )}
                                 <a
-                                  href={file.file_url}
+                                  href={resolveFileUrl(file.file_url)}
                                   download={file.file_name}
                                   className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/5 text-white text-xs hover:bg-white/10"
                                 >
@@ -864,7 +865,7 @@ export function TaskDetailModal({ taskId, onClose, onTaskMutated, onAcceptTask }
             <div className="p-4 flex items-center justify-center bg-black max-h-[78vh]">
               {previewFile.file_type.startsWith('video/') && (
                 <video
-                  src={`${previewFile.file_url}?preview=1`}
+                  src={resolveFileUrl(previewFile.file_url, true)}
                   controls
                   autoPlay
                   className="max-h-[72vh] w-full rounded-lg"
@@ -872,18 +873,18 @@ export function TaskDetailModal({ taskId, onClose, onTaskMutated, onAcceptTask }
               )}
               {previewFile.file_type.startsWith('image/') && (
                 <img
-                  src={`${previewFile.file_url}?preview=1`}
+                  src={resolveFileUrl(previewFile.file_url, true)}
                   alt={previewFile.file_name}
                   className="max-h-[72vh] object-contain rounded-lg"
                 />
               )}
               {previewFile.file_type.startsWith('audio/') && (
-                <audio src={`${previewFile.file_url}?preview=1`} controls className="w-full" />
+                <audio src={resolveFileUrl(previewFile.file_url, true)} controls className="w-full" />
               )}
               {previewFile.file_type === 'application/pdf' && (
                 <iframe
                   title={previewFile.file_name}
-                  src={`${previewFile.file_url}?preview=1`}
+                  src={resolveFileUrl(previewFile.file_url, true)}
                   className="w-full h-[72vh] rounded-lg bg-white"
                 />
               )}

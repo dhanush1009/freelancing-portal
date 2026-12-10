@@ -1,0 +1,10 @@
+{
+  "buildCommand": "npm --prefix client install --include=dev --no-audit --no-fund && npm --prefix client run build",
+  "outputDirectory": "client/dist",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
