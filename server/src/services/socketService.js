@@ -1,5 +1,5 @@
 import { Server } from 'socket.io';
-import { env } from '../config/env.js';
+import { corsOriginDelegate } from '../config/env.js';
 import { authenticateToken } from '../middleware/auth.js';
 import { AUTH_COOKIE_NAME } from '../utils/jwt.js';
 
@@ -22,7 +22,7 @@ function parseCookieHeader(cookieHeader = '') {
 export function initSocket(httpServer) {
   ioInstance = new Server(httpServer, {
     cors: {
-      origin: env.clientOrigins,
+      origin: corsOriginDelegate,
       credentials: true,
     },
   });

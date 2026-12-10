@@ -15,6 +15,31 @@ const rawOrigins = [
   .map((o) => o?.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
+const PROJECT_VERCEL_REGEX = /^https:\/\/[a-z0-9-]*freelancing-portal[a-z0-9-]*\.vercel\.app$/i;
+
+function matchesOriginPattern(origin, pattern) {
+  if (origin === pattern) return true;
+  if (!pattern.includes('*')) return false;
+  const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[a-z0-9-]+');
+  return new RegExp(`^${escaped}$`, 'i').test(origin);
+}
+
+export function isOriginAllowed(origin) {
+  if (!origin) return true;
+  const normalized = origin.trim().replace(/\/+$/, '');
+  if (env.clientOrigins.some((pattern) => matchesOriginPattern(normalized, pattern))) {
+    return true;
+  }
+  return PROJECT_VERCEL_REGEX.test(normalized);
+}
+
+export function corsOriginDelegate(origin, callback) {
+  if (isOriginAllowed(origin)) {
+    return callback(null, true);
+  }
+  return callback(null, false);
+}
+
 export const env = {
   port: Number(process.env.PORT) || 5000,
   mongodbUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/nova_portal',
@@ -23,7 +48,9 @@ export const env = {
   clientOrigin: rawOrigins[0],
   clientOrigins: [...new Set(rawOrigins)],
   maxFileSizeBytes: (Number(process.env.MAX_FILE_SIZE_MB) || 250) * 1024 * 1024,
-  cookieSecure: process.env.COOKIE_SECURE === 'true',
+  cookieSecure: process.env.COOKIE_SECURE
+    ? process.env.COOKIE_SECURE === 'true'
+    : Boolean(process.env.RENDER),
   uploadDir: path.resolve(__dirname, '../../uploads'),
   adminSeed: {
     email: process.env.ADMIN_EMAIL || 'admin@nova.app',

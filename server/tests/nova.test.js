@@ -276,4 +276,28 @@ describe('NOVA Portal End-to-End Integration & Concurrency Suite', () => {
     const inactiveUser = await User.findById(winnerId);
     assert.equal(inactiveUser.is_active, false);
   });
+
+  it('allows CORS preflight from project Vercel origins and blocks unrelated origins', async () => {
+    const allowedOrigin = 'https://freelancing-portal-f8mq.vercel.app';
+    const preflight = await request(baseUrl)
+      .options('/api/auth/login')
+      .set('Origin', allowedOrigin)
+      .set('Access-Control-Request-Method', 'POST');
+
+    assert.equal(preflight.status, 204);
+    assert.equal(preflight.headers['access-control-allow-origin'], allowedOrigin);
+    assert.equal(preflight.headers['access-control-allow-credentials'], 'true');
+
+    const health = await request(baseUrl)
+      .get('/api/health')
+      .set('Origin', allowedOrigin);
+    assert.equal(health.status, 200);
+    assert.equal(health.headers['access-control-allow-origin'], allowedOrigin);
+
+    const blocked = await request(baseUrl)
+      .options('/api/auth/login')
+      .set('Origin', 'https://evil-site.example.com')
+      .set('Access-Control-Request-Method', 'POST');
+    assert.equal(blocked.headers['access-control-allow-origin'], undefined);
+  });
 });
