@@ -12,7 +12,7 @@ const rawOrigins = [
   process.env.RENDER_EXTERNAL_URL,
   'http://localhost:5173',
 ]
-  .map((o) => o?.trim())
+  .map((o) => o?.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 export const env = {
