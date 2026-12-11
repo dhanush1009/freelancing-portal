@@ -1,18 +1,31 @@
 import mongoose from 'mongoose';
 import { connectDB } from './config/db.js';
 import { env } from './config/env.js';
-import { seedDemoWorkspace } from './services/seedService.js';
+import { Notification } from './models/Notification.js';
+import { Task } from './models/Task.js';
+import { User } from './models/User.js';
+import { ensureAdminSeeded, removeLegacyDemoData } from './services/seedService.js';
 
 async function runSeed() {
   await connectDB();
-  const { admin, editors } = await seedDemoWorkspace();
-  console.log('[NOVA Seed] Admin ready:', admin.email, '(default password from .env)');
+  const admin = await ensureAdminSeeded();
+  const cleaned = await removeLegacyDemoData();
+
+  const [userCount, taskCount, notifCount] = await Promise.all([
+    User.countDocuments(),
+    Task.countDocuments(),
+    Notification.countDocuments(),
+  ]);
+
+  console.log('[NOVA] Admin ready:', admin.username || admin.email, `(${admin.email})`);
   console.log(
-    '[NOVA Seed] Demo Editors ready:',
-    editors.map((e) => e.email).join(', '),
-    '(password: Editor@Nova2026!)'
+    '[NOVA] Removed static demo records:',
+    `${cleaned.removedTasks} tasks, ${cleaned.removedEditors} editors`
   );
-  console.log('[NOVA Seed] MongoDB URI:', env.mongodbUri);
+  console.log(
+    '[NOVA] Current database totals:',
+    `users=${userCount}, tasks=${taskCount}, notifications=${notifCount}`
+  );
   await mongoose.disconnect();
 }
 

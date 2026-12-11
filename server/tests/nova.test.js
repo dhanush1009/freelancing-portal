@@ -8,6 +8,7 @@ import mongoose from 'mongoose';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { connectDB } from '../src/config/db.js';
+import { env } from '../src/config/env.js';
 import { Task } from '../src/models/Task.js';
 import { User } from '../src/models/User.js';
 import { ensureAdminSeeded } from '../src/services/seedService.js';
@@ -56,16 +57,18 @@ describe('NOVA Portal End-to-End Integration & Concurrency Suite', () => {
   });
 
   it('rejects invalid credentials and prevents role escalation on login', async () => {
+    const adminLoginId = env.adminSeed.username || env.adminSeed.email;
     const badRes = await request(baseUrl)
       .post('/api/auth/login')
-      .send({ email: 'admin@nova.app', password: 'WrongPassword123', role: 'ADMIN' });
+      .send({ email: adminLoginId, password: 'WrongPassword123', role: 'ADMIN' });
     assert.equal(badRes.status, 401);
 
     const adminRes = await adminAgent
       .post('/api/auth/login')
-      .send({ email: 'admin@nova.app', password: 'Admin@Nova2026!', role: 'ADMIN' });
+      .send({ email: adminLoginId, password: env.adminSeed.password, role: 'ADMIN' });
     assert.equal(adminRes.status, 200);
     assert.equal(adminRes.body.user.role, 'ADMIN');
+    assert.equal(adminRes.body.user.username, env.adminSeed.username);
     assert.ok(adminRes.body.loginMeta.signedInAt);
 
     // Admin provisions 3 Editors

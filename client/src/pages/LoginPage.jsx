@@ -20,6 +20,7 @@ import { useAuth } from '../context/AuthContext';
 import { api, formatDateTime, getErrorMessage } from '../lib/api';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const USERNAME_REGEX = /^[a-zA-Z0-9._-]{3,64}$/;
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -57,7 +58,10 @@ export default function LoginPage() {
     }
   }, [user, successData, navigate]);
 
-  const isEmailValid = useMemo(() => EMAIL_REGEX.test(email.trim()), [email]);
+  const isEmailValid = useMemo(() => {
+    const val = email.trim();
+    return EMAIL_REGEX.test(val) || USERNAME_REGEX.test(val);
+  }, [email]);
   const isPasswordValid = password.length >= 8;
   const isFormValid = isEmailValid && isPasswordValid;
 
@@ -127,7 +131,7 @@ export default function LoginPage() {
     setErrorMsg('');
 
     if (!isEmailValid) {
-      setErrorMsg('Please enter a valid work email address.');
+      setErrorMsg('Please enter a valid work email or username.');
       return;
     }
     if (!isPasswordValid) {
@@ -293,7 +297,7 @@ export default function LoginPage() {
                       htmlFor="nova-email"
                       className="text-xs font-medium text-[#d9f2c9]"
                     >
-                      Work Email
+                      Work Email or Username
                     </label>
                     <span className="text-[11px] font-mono text-[#a3e635]/80 transition-all">
                       {emailHintText}
@@ -303,8 +307,9 @@ export default function LoginPage() {
                     <Mail className="w-4 h-4 text-[#84cc16]/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="nova-email"
-                      type="email"
-                      autoComplete="email"
+                      type="text"
+                      inputMode="email"
+                      autoComplete="username"
                       value={email}
                       onFocus={() => setEmailTouched(true)}
                       onChange={(e) => {

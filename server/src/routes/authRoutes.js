@@ -28,13 +28,13 @@ const authLimiter = rateLimit({
 });
 
 const loginSchema = z.object({
-  email: z.string().trim().email('Please enter a valid work email address.'),
+  email: z.string().trim().min(3, 'Please enter a valid work email or username.').max(120),
   password: z.string().min(8, 'Password must be at least 8 characters.'),
   role: z.enum(USER_ROLES).optional(),
 });
 
 const resetRequestSchema = z.object({
-  email: z.string().trim().email('Please enter a valid work email address.'),
+  email: z.string().trim().min(3, 'Please enter a valid work email or username.').max(120),
 });
 
 const profileUpdateSchema = z.object({
@@ -52,11 +52,13 @@ router.post(
   authLimiter,
   asyncHandler(async (req, res) => {
     const parsed = loginSchema.parse(req.body);
-    const email = parsed.email.toLowerCase();
+    const identifier = parsed.email.toLowerCase();
 
-    const user = await User.findOne({ email }).select('+password_hash');
+    const user = await User.findOne({
+      $or: [{ email: identifier }, { username: identifier }],
+    }).select('+password_hash');
     if (!user) {
-      throw new AppError('Invalid email or password.', 401, 'INVALID_CREDENTIALS');
+      throw new AppError('Invalid credentials.', 401, 'INVALID_CREDENTIALS');
     }
 
     const passwordMatches = await bcrypt.compare(parsed.password, user.password_hash);
@@ -127,7 +129,10 @@ router.post(
   authLimiter,
   asyncHandler(async (req, res) => {
     const { email } = resetRequestSchema.parse(req.body);
-    const user = await User.findOne({ email: email.toLowerCase() });
+    const identifier = email.toLowerCase();
+    const user = await User.findOne({
+      $or: [{ email: identifier }, { username: identifier }],
+    });
 
     if (user && user.is_active) {
       user.reset_requested_at = new Date();

@@ -53,8 +53,9 @@ export const env = {
     : Boolean(process.env.RENDER),
   uploadDir: path.resolve(__dirname, '../../uploads'),
   adminSeed: {
-    email: process.env.ADMIN_EMAIL || 'admin@nova.app',
-    password: process.env.ADMIN_PASSWORD || 'Admin@Nova2026!',
-    name: process.env.ADMIN_NAME || 'Nova Lead Admin',
+    username: (process.env.ADMIN_USERNAME || 'dhanush1009').trim().toLowerCase(),
+    email: (process.env.ADMIN_EMAIL || 'sdhanush1009@gmail.com').trim().toLowerCase(),
+    password: process.env.ADMIN_PASSWORD || 'Dha@2005',
+    name: process.env.ADMIN_NAME || 'dhanush1009',
   },
 };
