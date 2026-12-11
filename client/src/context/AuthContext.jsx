@@ -7,16 +7,21 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const refreshMe = useCallback(async () => {
+  const refreshMe = useCallback(async (retries = 2) => {
     try {
       const { data } = await api.get('/auth/me');
       setUser(data.user);
-      return data.user;
-    } catch {
-      setUser(null);
-      return null;
-    } finally {
       setLoading(false);
+      return data.user;
+    } catch (err) {
+      const status = err?.response?.status;
+      if (retries > 0 && (!status || status >= 500)) {
+        await new Promise((r) => setTimeout(r, 1000));
+        return refreshMe(retries - 1);
+      }
+      setUser(null);
+      setLoading(false);
+      return null;
     }
   }, []);
 

@@ -33,7 +33,7 @@ Ensures the default Admin account from `server/.env` and creates 3 demo Editors 
 ```bash
 npm run seed
 ```
-- **Admin:** `dhanush1009` (or `admin@nova.app`) / `Dha@2005`
+- **Admin:** `dhanush1009` (or `sdhanush1009@gmail.com`) / `Dha@2005`
 - **Editors:** `alex@nova.app`, `maya@nova.app`, `jordan@nova.app` / `Editor@Nova2026!`
 
 ### 4. Run Development Servers

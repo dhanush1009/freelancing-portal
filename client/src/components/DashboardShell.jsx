@@ -27,7 +27,7 @@ export function DashboardShell({
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
-            <p className="font-display font-bold text-white tracking-tight leading-none">NOVA</p>
+            <p className="font-display font-bold text-white tracking-tight leading-none">Befhue</p>
             <p className="text-[10px] font-mono uppercase tracking-widest text-[#a3e635]/70 mt-1">
               {user?.role} PORTAL
             </p>
